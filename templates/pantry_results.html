@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe Suggestions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Suggested Recipes</h1>
+            <p>Using your pantry: {{ pantry | join(', ') }}</p>
+            <p>Target: {{ target }} kcal</p>
+            <a href="/pantry" class="back-link">← Try Another Pantry</a>
+        </header>
+
+        <div class="results-box">
+            {% if results %}
+                {% for recipe in results %}
+                <div class="recipe-card">
+                    <h3>Option {{ loop.index }}</h3>
+                    <div class="match-score">Calories: {{ recipe.total_calories }} kcal ({{ recipe.difference }} from target)</div>
+                    
+                    <div class="ingredients">
+                        <h4>Ingredients:</h4>
+                        <ul>
+                            {% for ing in recipe.ingredients %}
+                            <li>{{ ing.name }}: {{ ing.quantity_g }}g</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="nutrition-preview">
+                        <h4>Full Nutrition (per recipe):</h4>
+                        <table>
+                            <tr><td>Calories:</td><td>{{ recipe.nutrition.energy_kcal }} kcal</td></tr>
+                            <tr><td>Protein:</td><td>{{ recipe.nutrition.protein_g }} g</td></tr>
+                            <tr><td>Fat:</td><td>{{ recipe.nutrition.fat_g }} g</td></tr>
+                            <tr><td>Saturated Fat:</td><td>{{ recipe.nutrition.saturated_fat_g }} g</td></tr>
+                            <tr><td>Carbohydrates:</td><td>{{ recipe.nutrition.carbohydrates_g }} g</td></tr>
+                            <tr><td>Sugar:</td><td>{{ recipe.nutrition.sugar_g }} g</td></tr>
+                            <tr><td>Fiber:</td><td>{{ recipe.nutrition.fiber_g }} g</td></tr>
+                            <tr><td>Sodium:</td><td>{{ recipe.nutrition.sodium_mg }} mg</td></tr>
+                            <tr><td>Cholesterol:</td><td>{{ recipe.nutrition.cholesterol_mg }} mg</td></tr>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No combinations found within 10% of your calorie target. Try adding more ingredients or adjusting the target.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

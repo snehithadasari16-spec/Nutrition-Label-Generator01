@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe Optimizer - Meet Your Nutrition Targets</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Additional styles for the new ingredient suggestion section */
+        .section-divider {
+            margin: 40px 0 20px;
+            border-bottom: 2px solid #e0e0e0;
+            text-align: center;
+        }
+        .section-divider span {
+            background: white;
+            padding: 0 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            position: relative;
+            top: 14px;
+        }
+        .ingredient-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .ingredient-row input {
+            flex: 1;
+        }
+        .remove-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .add-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .suggestion-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .calorie-badge {
+            background: #ff9800;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Recipe Nutrition Optimizer</h1>
+            <p>Two ways to get recipe suggestions based on your needs</p>
+            <a href="/" class="back-link">← Back to Label Generator</a>
+        </header>
+        
+        <div class="main-content" style="grid-template-columns: 1fr;">
+            <!-- ========== EXISTING OPTIMIZER FORM (Target Nutrients) ========== -->
+            <div class="feature-box">
+                <h2>Option 1: Set Your Target Nutrients</h2>
+                <p>Enter desired amounts of calories, protein, etc., and we'll suggest ingredient combinations.</p>
+                <form id="targetForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calories">Calories (kcal):</label>
+                            <input type="number" id="calories" name="calories" min="0" step="10">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="protein">Protein (g):</label>
+                            <input type="number" id="protein" name="protein" min="0" step="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fat">Total Fat (g):</label>
+                            <input type="number" id="fat" name="fat" min="0" step="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carbs">Carbohydrates (g):</label>
+                            <input type="number" id="carbs" name="carbs" min="0" step="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fiber">Fiber (g):</label>
+                            <input type="number" id="fiber" name="fiber" min="0" step="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sodium">Sodium (mg):</label>
+                            <input type="number" id="sodium" name="sodium" min="0" step="10">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Meal Type (optional):</label>
+                        <select id="meal_type">
+                            <option value="">Any</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="snack">Snack</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Find Matching Combinations</button>
+                </form>
+            </div>
+            
+            <div class="section-divider"><span>OR</span></div>
+            
+            <!-- ========== NEW SECTION: SUGGEST FROM INGREDIENTS YOU HAVE ========== -->
+            <div class="feature-box">
+                <h2>Option 2: Use Ingredients You Already Have</h2>
+                <p>Tell us what ingredients are in your kitchen and your target calories – we'll suggest recipes using only those items.</p>
+                <form id="pantryForm">
+                    <div class="form-group">
+                        <label for="pantry_calories">Target Calories (kcal):</label>
+                        <input type="number" id="pantry_calories" name="calorie_target" min="1" step="10" required>
+                    </div>
+                    
+                    <h3>Your Ingredients:</h3>
+                    <div id="ingredients-container">
+                        <div class="ingredient-row">
+                            <input type="text" name="ingredients[]" placeholder="Ingredient name (e.g., Chicken Breast)" required>
+                            <input type="number" name="quantities[]" placeholder="Quantity (grams)" min="1" step="1" required>
+                            <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="add-btn" onclick="addIngredientRow()">+ Add Another Ingredient</button>
+                    
+                    <button type="submit" class="btn-primary" style="margin-top: 20px;">Suggest Recipes</button>
+                </form>
+            </div>
+            
+            <!-- Results container for Option 1 (Target Nutrients) -->
+            <div id="targetResults" class="results-box" style="display: none;">
+                <h2>Suggested Combinations (Target Nutrients)</h2>
+                <div id="targetSuggestions"></div>
+            </div>
+            
+            <!-- Results container for Option 2 (Pantry) -->
+            <div id="pantryResults" class="results-box" style="display: none;">
+                <h2>Recipe Suggestions from Your Ingredients</h2>
+                <div id="pantrySuggestions"></div>
+            </div>
+            
+            <!-- Loading indicator -->
+            <div id="loading" style="display: none; text-align: center;">
+                <p>Finding optimal combinations...</p>
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Helper to add ingredient row for pantry form
+        function addIngredientRow() {
+            const container = document.getElementById('ingredients-container');
+            const div = document.createElement('div');
+            div.className = 'ingredient-row';
+            div.innerHTML = `
+                <input type="text" name="ingredients[]" placeholder="Ingredient name" required>
+                <input type="number" name="quantities[]" placeholder="Quantity (grams)" min="1" step="1" required>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+            `;
+            container.appendChild(div);
+        }
+        
+        // ===== Option 1: Target Nutrients Form Submission =====
+        document.getElementById('targetForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('targetResults').style.display = 'none';
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/optimize', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Display results in targetResults
+                const resultsDiv = document.getElementById('targetSuggestions');
+                resultsDiv.innerHTML = '';
+                
+                if (data.error) {
+                    resultsDiv.innerHTML = `<p class="error">${data.error}</p>`;
+                } else if (data.length === 0) {
+                    resultsDiv.innerHTML = '<p>No combinations found matching your targets. Try adjusting your values.</p>';
+                } else {
+                    data.forEach((recipe, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'recipe-card';
+                        
+                        let ingredientsHtml = '<ul>';
+                        recipe.ingredients.forEach(ing => {
+                            ingredientsHtml += `<li>${ing.name}: ${ing.quantity_g}g</li>`;
+                        });
+                        ingredientsHtml += '</ul>';
+                        
+                        let missingHtml = '';
+                        if (recipe.missing_nutrients && recipe.missing_nutrients.length > 0) {
+                            missingHtml = `<div class="missing-warning">
+                                <p>⚠️ Low in: ${recipe.missing_nutrients.map(m => 
+                                    `${m.nutrient} (${m.actual}g vs target ${m.target}g)`
+                                ).join(', ')}</p>
+                            </div>`;
+                        }
+                        
+                        card.innerHTML = `
+                            <h3>Option ${index + 1}: ${recipe.name || 'Suggested Combination'}</h3>
+                            <div class="match-score">Match Score: ${recipe.match_score}%</div>
+                            
+                            <div class="ingredients">
+                                <h4>Ingredients:</h4>
+                                ${ingredientsHtml}
+                            </div>
+                            
+                            <div class="nutrition-preview">
+                                <h4>Nutrition (total):</h4>
+                                <table>
+                                    <tr><td>Calories:</td><td>${recipe.nutrition.energy_kcal} kcal</td></tr>
+                                    <tr><td>Protein:</td><td>${recipe.nutrition.protein_g} g</td></tr>
+                                    <tr><td>Fat:</td><td>${recipe.nutrition.fat_g} g</td></tr>
+                                    <tr><td>Carbs:</td><td>${recipe.nutrition.carbohydrates_g} g</td></tr>
+                                    <tr><td>Fiber:</td><td>${recipe.nutrition.fiber_g} g</td></tr>
+                                    <tr><td>Sodium:</td><td>${recipe.nutrition.sodium_mg} mg</td></tr>
+                                </table>
+                            </div>
+                            
+                            ${missingHtml}
+                            
+                            <button onclick='useThisRecipe(${JSON.stringify(recipe)})' 
+                                    class="btn-small">Use This Combination</button>
+                        `;
+                        resultsDiv.appendChild(card);
+                    });
+                }
+                
+                document.getElementById('targetResults').style.display = 'block';
+                
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        // ===== Option 2: Pantry Form Submission =====
+        document.getElementById('pantryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('pantryResults').style.display = 'none';
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/suggest-recipes', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Display results in pantryResults
+                const resultsDiv = document.getElementById('pantrySuggestions');
+                resultsDiv.innerHTML = '';
+                
+                if (data.error) {
+                    resultsDiv.innerHTML = `<p class="error">${data.error}</p>`;
+                } else if (data.length === 0) {
+                    resultsDiv.innerHTML = '<p>No recipes found within 15% of your calorie target. Try adjusting ingredients or target.</p>';
+                } else {
+                    data.forEach((suggestion, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'suggestion-card';
+                        
+                        let ingredientsHtml = '<ul>';
+                        suggestion.ingredients.forEach(ing => {
+                            ingredientsHtml += `<li>${ing.name} (${ing.brand ? ing.brand+', ' : ''}${ing.quantity_g}g) – you have ${ing.max_available}g available</li>`;
+                        });
+                        ingredientsHtml += '</ul>';
+                        
+                        card.innerHTML = `
+                            <h3>Option ${index+1}</h3>
+                            <div class="calorie-badge">${suggestion.calorie_match} kcal</div>
+                            <h4>Ingredients:</h4>
+                            ${ingredientsHtml}
+                            <h4>Nutrition (total):</h4>
+                            <table>
+                                <tr><td>Calories:</td><td>${suggestion.nutrition.energy_kcal} kcal</td></tr>
+                                <tr><td>Protein:</td><td>${suggestion.nutrition.protein_g} g</td></tr>
+                                <tr><td>Fat:</td><td>${suggestion.nutrition.fat_g} g</td></tr>
+                                <tr><td>Carbs:</td><td>${suggestion.nutrition.carbohydrates_g} g</td></tr>
+                                <tr><td>Fiber:</td><td>${suggestion.nutrition.fiber_g} g</td></tr>
+                                <tr><td>Sodium:</td><td>${suggestion.nutrition.sodium_mg} mg</td></tr>
+                            </table>
+                            <button onclick='usePantrySuggestion(${JSON.stringify(suggestion)})' class="btn-small">Use This Combination</button>
+                        `;
+                        resultsDiv.appendChild(card);
+                    });
+                }
+                
+                document.getElementById('pantryResults').style.display = 'block';
+                
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        // Helper to use a recipe from Option 1 (same as before)
+        function useThisRecipe(recipe) {
+            let recipeText = '';
+            if (recipe.ingredients) {
+                recipe.ingredients.forEach(ing => {
+                    recipeText += `${ing.quantity_g}g ${ing.name}, `;
+                });
+            } else {
+                // fallback
+                recipeText = JSON.stringify(recipe);
+            }
+            recipeText = recipeText.slice(0, -2);
+            window.location.href = '/?recipe=' + encodeURIComponent(recipeText);
+        }
+        
+        // Helper to use a recipe from Option 2 (pantry)
+        function usePantrySuggestion(suggestion) {
+            let recipeText = '';
+            suggestion.ingredients.forEach(ing => {
+                recipeText += `${ing.quantity_g}g ${ing.name}, `;
+            });
+            recipeText = recipeText.slice(0, -2);
+            window.location.href = '/?recipe=' + encodeURIComponent(recipeText);
+        }
+    </script>
+</body>
+</html>

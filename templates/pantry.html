@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pantry Recipe Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🥗 Pantry Recipe Finder</h1>
+            <p>Tell us what ingredients you have and your calorie target – we'll suggest combinations</p>
+            <a href="/" class="back-link">← Back to Home</a>
+        </header>
+
+        <div class="main-content" style="grid-template-columns: 1fr;">
+            <div class="feature-box">
+                <h2>Your Pantry & Goal</h2>
+                {% if error %}
+                <div class="error-message">{{ error }}</div>
+                {% endif %}
+                <form action="/find-from-pantry" method="post">
+                    <div class="form-group">
+                        <label for="pantry">Ingredients you have (one per line, or comma‑separated):</label>
+                        <textarea id="pantry" name="pantry" rows="6" required 
+                            placeholder="e.g.
+olive oil
+chicken breast
+rice
+onion
+tomato"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="calories">Target Calories (kcal):</label>
+                        <input type="number" id="calories" name="calories" min="50" step="10" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Find Recipes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

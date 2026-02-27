@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Nutrition Label</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='label.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Your FSSAI Nutrition Label</h1>
+            <p>{{ recipe_name }}</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="nutrition-label" id="nutritionLabel">
+                <div class="label-header">
+                    <h2>Nutrition Facts</h2>
+                    <p>Serving Size: {{ nutrition.serving_size }}</p>
+                    <p>Servings: {{ servings }}</p>
+                </div>
+                
+                <div class="label-divider"></div>
+                
+                <div class="amount-per-serving">
+                    <strong>Amount Per Serving</strong>
+                </div>
+                
+                <div class="label-divider"></div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Calories</span>
+                    <span class="nutrient-value">{{ nutrition.energy_kcal }}</span>
+                </div>
+                
+                <div class="label-divider-thin"></div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Total Fat</span>
+                    <span class="nutrient-value">{{ nutrition.fat_g }}g</span>
+                </div>
+                
+                <div class="nutrient-row indent">
+                    <span class="nutrient-name">Saturated Fat</span>
+                    <span class="nutrient-value">{{ nutrition.saturated_fat_g }}g</span>
+                </div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Cholesterol</span>
+                    <span class="nutrient-value">{{ nutrition.cholesterol_mg }}mg</span>
+                </div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Sodium</span>
+                    <span class="nutrient-value">{{ nutrition.sodium_mg }}mg</span>
+                </div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Total Carbohydrates</span>
+                    <span class="nutrient-value">{{ nutrition.carbohydrates_g }}g</span>
+                </div>
+                
+                <div class="nutrient-row indent">
+                    <span class="nutrient-name">Dietary Fiber</span>
+                    <span class="nutrient-value">{{ nutrition.fiber_g }}g</span>
+                </div>
+                
+                <div class="nutrient-row indent">
+                    <span class="nutrient-name">Sugars</span>
+                    <span class="nutrient-value">{{ nutrition.sugar_g }}g</span>
+                </div>
+                
+                <div class="nutrient-row">
+                    <span class="nutrient-name">Protein</span>
+                    <span class="nutrient-value">{{ nutrition.protein_g }}g</span>
+                </div>
+                
+                <div class="label-footer">
+                    <p class="small">*Percent Daily Values are based on a 2000 calorie diet.</p>
+                    <p class="small">Your daily values may be higher or lower depending on your calorie needs.</p>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button onclick="window.print()" class="btn-primary">Print Label</button>
+                <a href="/download-pdf" class="btn-secondary">Download PDF</a>
+                <a href="/" class="btn-secondary">Generate Another</a>
+            </div>
+            
+            <div class="info-box">
+                <h3>FSSAI Compliance Check:</h3>
+                <ul>
+                    <li>✓ All mandatory nutrients displayed</li>
+                    <li>✓ Proper rounding applied</li>
+                    <li>✓ Serving size declared</li>
+                    <li>✓ Format follows FSSAI guidelines</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

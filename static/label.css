@@ -1,0 +1,83 @@
+.nutrition-label {
+    max-width: 400px;
+    margin: 0 auto;
+    background: white;
+    border: 2px solid #000;
+    padding: 20px;
+    font-family: 'Helvetica', 'Arial', sans-serif;
+}
+
+.label-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.label-header h2 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.label-header p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.label-divider {
+    border-top: 10px solid #000;
+    margin: 10px 0;
+}
+
+.label-divider-thin {
+    border-top: 1px solid #000;
+    margin: 5px 0;
+}
+
+.amount-per-serving {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.nutrient-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 16px;
+}
+
+.nutrient-row.indent {
+    padding-left: 20px;
+    font-size: 14px;
+}
+
+.nutrient-name {
+    font-weight: 500;
+}
+
+.nutrient-value {
+    font-weight: 700;
+}
+
+.label-footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #666;
+    border-top: 1px solid #000;
+    padding-top: 10px;
+}
+
+.label-footer p {
+    margin: 3px 0;
+}
+
+.action-buttons {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.action-buttons .btn-primary,
+.action-buttons .btn-secondary {
+    margin: 0 10px;
+}

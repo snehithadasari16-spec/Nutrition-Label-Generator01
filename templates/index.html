@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FSSAI Nutrition Label Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ FSSAI Nutrition Label Generator</h1>
+            <p>Generate compliant nutrition labels for your recipes</p>
+        </header>
+        
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <div class="main-content">
+            <!-- LEFT COLUMN: Generate Label -->
+            <div class="feature-box">
+                <h2>Generate Label</h2>
+                <form action="/generate" method="post">
+                    <div class="form-group">
+                        <label for="recipe_name">Recipe Name:</label>
+                        <input type="text" id="recipe_name" name="recipe_name" placeholder="e.g., Chicken Curry">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipe">Enter your recipe:</label>
+                        <textarea id="recipe" name="recipe" rows="8" required 
+                            placeholder="Example: 200g chicken breast, 1 onion (100g), 2 tbsp oil (30ml), 100g basmati rice..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="servings">Number of servings:</label>
+                        <input type="number" id="servings" name="servings" value="1" min="1">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Generate Nutrition Label</button>
+                </form>
+            </div>
+            
+            <!-- RIGHT COLUMN: NEW Target Nutrition Optimizer -->
+            <div class="feature-box">
+                <h2>🎯 Target Nutrition Optimizer</h2>
+                <p>Specify your target nutrition values and get recipe suggestions</p>
+                <a href="/optimizer" class="btn-secondary">Try Recipe Optimizer</a>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>FSSAI Compliance Features:</h3>
+            <ul>
+                <li>✓ Mandatory nutrients: Energy, Protein, Fat, Carbs, Sugar</li>
+                <li>✓ Per 100g and per serving display</li>
+                <li>✓ Proper rounding as per regulations</li>
+                <li>✓ Download as PDF</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
